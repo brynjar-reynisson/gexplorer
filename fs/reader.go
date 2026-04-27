@@ -59,10 +59,11 @@ func GetChildren(path string) ([]FileEntry, error) {
 	for _, e := range entries {
 		// Use os.Stat to follow symlinks — a symlink to a dir should appear as a dir.
 		fullPath := filepath.Join(path, e.Name())
-		stat, statErr := os.Stat(fullPath)
 		isDir := e.IsDir()
-		if statErr == nil {
-			isDir = stat.IsDir()
+		if e.Type()&os.ModeSymlink != 0 {
+			if stat, statErr := os.Stat(fullPath); statErr == nil {
+				isDir = stat.IsDir()
+			}
 		}
 		if !isDir {
 			continue

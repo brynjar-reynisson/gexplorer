@@ -10,12 +10,11 @@ var (
 )
 
 func getLogicalDrives() (uint32, error) {
-	ret, _, err := procGetLogicalDrives.Call()
-	mask := uint32(ret)
-	if mask == 0 {
-		return 0, err
+	ret, _, errno := procGetLogicalDrives.Call()
+	if ret == 0 {
+		return 0, errno
 	}
-	return mask, nil
+	return uint32(ret), nil
 }
 
 func ListRoots() []FileEntry {
