@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 )
 
 // ListDir returns all entries in path sorted: directories first (alphabetical),
@@ -16,26 +17,32 @@ func ListDir(path string) ([]FileEntry, error) {
 
 	var dirs, files []FileEntry
 	for _, e := range entries {
-		info, err := e.Info()
-		if err != nil {
-			continue
-		}
 		fe := FileEntry{
-			Name:    e.Name(),
-			Size:    info.Size(),
-			ModTime: info.ModTime(),
-			IsDir:   e.IsDir(),
-			Path:    filepath.Join(path, e.Name()),
+			Name:  e.Name(),
+			IsDir: e.IsDir(),
+			Path:  filepath.Join(path, e.Name()),
 		}
-		if e.IsDir() {
+		info, infoErr := e.Info()
+		if infoErr == nil {
+			fe.Size = info.Size()
+			fe.ModTime = info.ModTime()
+			// Follow symlinks: use info.Mode().IsDir() instead of e.IsDir()
+			// so symlinks pointing to directories are classified as dirs.
+			fe.IsDir = info.Mode().IsDir()
+		}
+		if fe.IsDir {
 			dirs = append(dirs, fe)
 		} else {
 			files = append(files, fe)
 		}
 	}
 
-	sort.Slice(dirs, func(i, j int) bool { return dirs[i].Name < dirs[j].Name })
-	sort.Slice(files, func(i, j int) bool { return files[i].Name < files[j].Name })
+	sort.Slice(dirs, func(i, j int) bool {
+		return strings.ToLower(dirs[i].Name) < strings.ToLower(dirs[j].Name)
+	})
+	sort.Slice(files, func(i, j int) bool {
+		return strings.ToLower(files[i].Name) < strings.ToLower(files[j].Name)
+	})
 
 	return append(dirs, files...), nil
 }

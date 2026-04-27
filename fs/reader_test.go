@@ -48,10 +48,18 @@ func TestFileEntry_TypeString(t *testing.T) {
 
 func TestListDir_Order(t *testing.T) {
 	dir := t.TempDir()
-	os.MkdirAll(filepath.Join(dir, "beta"), 0755)
-	os.MkdirAll(filepath.Join(dir, "alpha"), 0755)
-	os.WriteFile(filepath.Join(dir, "z_file.txt"), []byte("z"), 0644)
-	os.WriteFile(filepath.Join(dir, "a_file.go"), []byte("a"), 0644)
+	if err := os.MkdirAll(filepath.Join(dir, "beta"), 0755); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "alpha"), 0755); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "z_file.txt"), []byte("z"), 0644); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "a_file.go"), []byte("a"), 0644); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
 
 	entries, err := fs.ListDir(dir)
 	if err != nil {
@@ -76,7 +84,9 @@ func TestListDir_Order(t *testing.T) {
 
 func TestListDir_PathField(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "file.txt"), []byte("x"), 0644)
+	if err := os.WriteFile(filepath.Join(dir, "file.txt"), []byte("x"), 0644); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
 
 	entries, err := fs.ListDir(dir)
 	if err != nil {
@@ -89,7 +99,7 @@ func TestListDir_PathField(t *testing.T) {
 }
 
 func TestListDir_NonExistent(t *testing.T) {
-	entries, err := fs.ListDir("/path/that/does/not/exist/ever")
+	entries, err := fs.ListDir(filepath.Join(t.TempDir(), "no_such_child"))
 	if err == nil {
 		t.Error("expected error for non-existent path, got nil")
 	}
