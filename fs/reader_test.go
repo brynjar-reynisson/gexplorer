@@ -46,6 +46,54 @@ func TestFileEntry_TypeString(t *testing.T) {
 	}
 }
 
-// Placeholder so the os and filepath imports used in later tasks don't cause errors when added.
-var _ = os.MkdirAll
-var _ = filepath.Join
+func TestListDir_Order(t *testing.T) {
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "beta"), 0755)
+	os.MkdirAll(filepath.Join(dir, "alpha"), 0755)
+	os.WriteFile(filepath.Join(dir, "z_file.txt"), []byte("z"), 0644)
+	os.WriteFile(filepath.Join(dir, "a_file.go"), []byte("a"), 0644)
+
+	entries, err := fs.ListDir(dir)
+	if err != nil {
+		t.Fatalf("ListDir error: %v", err)
+	}
+	if len(entries) != 4 {
+		t.Fatalf("expected 4 entries, got %d", len(entries))
+	}
+	if entries[0].Name != "alpha" || !entries[0].IsDir {
+		t.Errorf("entries[0]: want dir 'alpha', got %q isDir=%v", entries[0].Name, entries[0].IsDir)
+	}
+	if entries[1].Name != "beta" || !entries[1].IsDir {
+		t.Errorf("entries[1]: want dir 'beta', got %q isDir=%v", entries[1].Name, entries[1].IsDir)
+	}
+	if entries[2].Name != "a_file.go" || entries[2].IsDir {
+		t.Errorf("entries[2]: want file 'a_file.go', got %q isDir=%v", entries[2].Name, entries[2].IsDir)
+	}
+	if entries[3].Name != "z_file.txt" || entries[3].IsDir {
+		t.Errorf("entries[3]: want file 'z_file.txt', got %q isDir=%v", entries[3].Name, entries[3].IsDir)
+	}
+}
+
+func TestListDir_PathField(t *testing.T) {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "file.txt"), []byte("x"), 0644)
+
+	entries, err := fs.ListDir(dir)
+	if err != nil {
+		t.Fatalf("ListDir error: %v", err)
+	}
+	expected := filepath.Join(dir, "file.txt")
+	if entries[0].Path != expected {
+		t.Errorf("Path = %q, want %q", entries[0].Path, expected)
+	}
+}
+
+func TestListDir_NonExistent(t *testing.T) {
+	entries, err := fs.ListDir("/path/that/does/not/exist/ever")
+	if err == nil {
+		t.Error("expected error for non-existent path, got nil")
+	}
+	if entries != nil {
+		t.Errorf("expected nil entries on error, got %v", entries)
+	}
+}
