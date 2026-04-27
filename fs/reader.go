@@ -24,11 +24,12 @@ func ListDir(path string) ([]FileEntry, error) {
 		}
 		info, infoErr := e.Info()
 		if infoErr == nil {
-			fe.Size = info.Size()
+			fe.Size    = info.Size()
 			fe.ModTime = info.ModTime()
-			// Follow symlinks: use info.Mode().IsDir() instead of e.IsDir()
-			// so symlinks pointing to directories are classified as dirs.
-			fe.IsDir = info.Mode().IsDir()
+		}
+		// Use os.Stat (follows symlinks) so symlink-to-directory is classified as dir.
+		if stat, statErr := os.Stat(fe.Path); statErr == nil {
+			fe.IsDir = stat.IsDir()
 		}
 		if fe.IsDir {
 			dirs = append(dirs, fe)
