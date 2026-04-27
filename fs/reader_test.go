@@ -107,3 +107,39 @@ func TestListDir_NonExistent(t *testing.T) {
 		t.Errorf("expected nil entries on error, got %v", entries)
 	}
 }
+
+func TestGetChildren_DirsOnly(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "subdir"), 0755); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "file.txt"), []byte("x"), 0644); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+
+	children, err := fs.GetChildren(dir)
+	if err != nil {
+		t.Fatalf("GetChildren error: %v", err)
+	}
+	if len(children) != 1 {
+		t.Fatalf("expected 1 child (dir only), got %d", len(children))
+	}
+	if children[0].Name != "subdir" || !children[0].IsDir {
+		t.Errorf("expected dir 'subdir', got %q isDir=%v", children[0].Name, children[0].IsDir)
+	}
+}
+
+func TestListRoots_NonEmpty(t *testing.T) {
+	roots := fs.ListRoots()
+	if len(roots) == 0 {
+		t.Fatal("expected at least one root, got none")
+	}
+	for _, r := range roots {
+		if !r.IsDir {
+			t.Errorf("root %q should be a directory", r.Name)
+		}
+		if r.Path == "" {
+			t.Errorf("root %q has empty Path", r.Name)
+		}
+	}
+}

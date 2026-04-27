@@ -47,3 +47,19 @@ func ListDir(path string) ([]FileEntry, error) {
 
 	return append(dirs, files...), nil
 }
+
+// GetChildren returns only the subdirectories of path (no files).
+// Used by the tree widget for lazy node expansion.
+func GetChildren(path string) ([]FileEntry, error) {
+	all, err := ListDir(path)
+	if err != nil {
+		return nil, err
+	}
+	var dirs []FileEntry
+	for _, e := range all {
+		if e.IsDir {
+			dirs = append(dirs, e)
+		}
+	}
+	return dirs, nil
+}
