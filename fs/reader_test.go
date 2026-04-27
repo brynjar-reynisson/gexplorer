@@ -141,5 +141,33 @@ func TestListRoots_NonEmpty(t *testing.T) {
 		if r.Path == "" {
 			t.Errorf("root %q has empty Path", r.Name)
 		}
+		if !filepath.IsAbs(r.Path) {
+			t.Errorf("root %q has non-absolute Path %q", r.Name, r.Path)
+		}
+	}
+}
+
+func TestGetChildren_Empty(t *testing.T) {
+	dir := t.TempDir()
+	// no subdirs, only a file
+	if err := os.WriteFile(filepath.Join(dir, "file.txt"), []byte("x"), 0644); err != nil {
+		t.Fatalf("setup: %v", err)
+	}
+	children, err := fs.GetChildren(dir)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(children) != 0 {
+		t.Errorf("expected 0 children, got %d", len(children))
+	}
+}
+
+func TestGetChildren_NonExistent(t *testing.T) {
+	children, err := fs.GetChildren(filepath.Join(t.TempDir(), "no_such_child"))
+	if err == nil {
+		t.Error("expected error for non-existent path, got nil")
+	}
+	if children != nil {
+		t.Errorf("expected nil children on error, got %v", children)
 	}
 }

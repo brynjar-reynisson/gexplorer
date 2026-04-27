@@ -49,17 +49,37 @@ func ListDir(path string) ([]FileEntry, error) {
 }
 
 // GetChildren returns only the subdirectories of path (no files).
-// Used by the tree widget for lazy node expansion.
+// Calls os.ReadDir directly to avoid stat-ing files that won't be shown in the tree.
 func GetChildren(path string) ([]FileEntry, error) {
-	all, err := ListDir(path)
+	entries, err := os.ReadDir(path)
 	if err != nil {
 		return nil, err
 	}
 	var dirs []FileEntry
-	for _, e := range all {
-		if e.IsDir {
-			dirs = append(dirs, e)
+	for _, e := range entries {
+		// Use os.Stat to follow symlinks — a symlink to a dir should appear as a dir.
+		fullPath := filepath.Join(path, e.Name())
+		stat, statErr := os.Stat(fullPath)
+		isDir := e.IsDir()
+		if statErr == nil {
+			isDir = stat.IsDir()
 		}
+		if !isDir {
+			continue
+		}
+		info, infoErr := e.Info()
+		fe := FileEntry{
+			Name:  e.Name(),
+			IsDir: true,
+			Path:  fullPath,
+		}
+		if infoErr == nil {
+			fe.ModTime = info.ModTime()
+		}
+		dirs = append(dirs, fe)
 	}
+	sort.Slice(dirs, func(i, j int) bool {
+		return strings.ToLower(dirs[i].Name) < strings.ToLower(dirs[j].Name)
+	})
 	return dirs, nil
 }
