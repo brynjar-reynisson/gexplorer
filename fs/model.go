@@ -34,5 +34,9 @@ func (f FileEntry) TypeString() string {
 	if f.IsDir {
 		return "Folder"
 	}
-	return filepath.Ext(f.Name)
+	ext := filepath.Ext(f.Name)
+	if ext == f.Name {
+		return ""
+	}
+	return ext
 }

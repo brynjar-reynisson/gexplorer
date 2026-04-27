@@ -36,6 +36,7 @@ func TestFileEntry_TypeString(t *testing.T) {
 		{fs.FileEntry{IsDir: false, Name: "main.go"}, ".go"},
 		{fs.FileEntry{IsDir: false, Name: "Makefile"}, ""},
 		{fs.FileEntry{IsDir: false, Name: "archive.tar.gz"}, ".gz"},
+		{fs.FileEntry{IsDir: false, Name: ".gitignore"}, ""},
 	}
 	for _, tt := range tests {
 		got := tt.entry.TypeString()
