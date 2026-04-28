@@ -14,5 +14,5 @@ func TestNewDirTree_Renders(t *testing.T) {
 	dt := ui.NewDirTree(func(path string) {})
 	w := test.NewWindow(dt.CanvasObject())
 	defer w.Close()
-	_ = dt
+	dt.SelectAndReveal("") // non-absolute path — must not panic
 }

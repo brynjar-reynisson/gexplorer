@@ -10,7 +10,8 @@ import (
 
 // DirTree is the left-panel directory tree widget.
 type DirTree struct {
-	tree *widget.Tree
+	tree     *widget.Tree
+	inReveal bool // suppresses onSelect re-firing during SelectAndReveal
 }
 
 // NewDirTree creates a DirTree. onSelect is called with the full path whenever
@@ -63,6 +64,9 @@ func NewDirTree(onSelect func(path string)) *DirTree {
 	)
 
 	dt.tree.OnSelected = func(uid widget.TreeNodeID) {
+		if dt.inReveal {
+			return
+		}
 		if onSelect != nil {
 			onSelect(string(uid))
 		}
@@ -72,12 +76,17 @@ func NewDirTree(onSelect func(path string)) *DirTree {
 }
 
 // SelectAndReveal expands all ancestor branches and selects the given path.
+// Uses inReveal to suppress the onSelect callback from firing during programmatic selection.
 func (dt *DirTree) SelectAndReveal(path string) {
+	if !filepath.IsAbs(path) {
+		return
+	}
+	dt.inReveal = true
+	defer func() { dt.inReveal = false }()
 	for _, ancestor := range pathAncestors(path) {
 		dt.tree.OpenBranch(widget.TreeNodeID(ancestor))
 	}
 	dt.tree.Select(widget.TreeNodeID(path))
-	dt.tree.ScrollTo(widget.TreeNodeID(path))
 }
 
 // CanvasObject returns the renderable widget for embedding in layouts.
