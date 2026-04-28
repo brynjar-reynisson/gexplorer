@@ -14,10 +14,7 @@ func TestNewFileList_Renders(t *testing.T) {
 	fl := ui.NewFileList(func(path string) {})
 	w := test.NewWindow(fl.CanvasObject())
 	defer w.Close()
-
-	if fl == nil {
-		t.Fatal("NewFileList returned nil")
-	}
+	_ = fl
 }
 
 func TestFileList_SetPath(t *testing.T) {

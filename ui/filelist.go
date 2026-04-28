@@ -70,9 +70,9 @@ func NewFileList(onFolderActivated func(path string)) *FileList {
 		func(id widget.TableCellID, obj fyne.CanvasObject) {
 			label := obj.(*tappableLabel)
 			if id.Row >= len(fl.entries) {
+				label.Importance = widget.MediumImportance
 				label.SetText("")
 				label.onDoubleTap = nil
-				label.Importance = widget.MediumImportance
 				return
 			}
 			entry := fl.entries[id.Row]
@@ -93,7 +93,11 @@ func NewFileList(onFolderActivated func(path string)) *FileList {
 				label.SetText(entry.TypeString())
 			}
 			if id.Col == 0 && entry.IsDir {
-				label.onDoubleTap = func() { fl.onFolderActivated(entry.Path) }
+				label.onDoubleTap = func() {
+					if fl.onFolderActivated != nil {
+						fl.onFolderActivated(entry.Path)
+					}
+				}
 			} else {
 				label.onDoubleTap = nil
 			}
