@@ -42,6 +42,9 @@ func (l *tappableLabel) MouseDown(ev *desktop.MouseEvent) {
 	}
 	// File operations (Rename, Delete, Copy…) will be added as menu items here.
 	menu := fyne.NewMenu("")
+	if len(menu.Items) == 0 {
+		return
+	}
 	pop := widget.NewPopUpMenu(menu, c)
 	pop.ShowAtPosition(ev.AbsolutePosition)
 }
